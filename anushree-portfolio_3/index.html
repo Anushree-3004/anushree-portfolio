@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>anushree — working folder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Space+Grotesk:wght@400;500;600;700&family=Archivo+Black&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #f2ecdd;
+    --paper2: #ebe3d0;
+    --ink: #1c1a17;
+    --ink-soft: #4a453d;
+    --pencil: #6b6558;
+    --strawberry: #c81e3a;
+    --strawberry-soft: #e8637d;
+    --mint: #9fd8b8;
+    --orange: #e8631f;
+    --kiwi: #6f8f2f;
+    --purple: #2c1a44;
+    --purple-soft: #4a2f6b;
+    --pomegranate: #8e1f3a;
+    --peachblue: #a9d6e8;
+    --yellow: #f0b62a;
+    --line: rgba(28,26,23,0.18);
+    --serif: 'Fraunces', serif;
+    --grot: 'Space Grotesk', sans-serif;
+    --heavy: 'Archivo Black', sans-serif;
+    --hand: 'Caveat', cursive;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--grot);
+    overflow-x:hidden;
+    cursor:default;
+  }
+  img{max-width:100%;display:block;}
+  .noise{
+    position:fixed; inset:0; pointer-events:none; z-index:2;
+    opacity:0.035; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* progress-driven color wash */
+  .tint-layer{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:var(--paper);
+    transition:background 0.4s ease;
+  }
+
+  section, .block{ position:relative; z-index:1; }
+
+  ::selection{ background:var(--strawberry); color:var(--paper); }
+
+  a{ color:inherit; }
+
+  /* ---------- utility text styles ---------- */
+  .eyebrow-hand{
+    font-family:var(--hand);
+    font-size:clamp(1.1rem,2vw,1.5rem);
+    color:var(--strawberry);
+    display:inline-block;
+    transform:rotate(-3deg);
+  }
+  .big-serif{
+    font-family:var(--serif);
+    font-weight:500;
+    font-style:italic;
+    line-height:1.05;
+  }
+  .big-grot{
+    font-family:var(--heavy);
+    line-height:0.9;
+    letter-spacing:-0.01em;
+  }
+  .note{
+    font-family:var(--hand);
+    color:var(--ink-soft);
+    font-size:clamp(1rem,1.6vw,1.3rem);
+    line-height:1.3;
+  }
+
+  /* ---------- scrap / paper pieces ---------- */
+  .scrap{
+    background:var(--paper2);
+    box-shadow:0 8px 24px rgba(0,0,0,0.10), 0 1px 0 rgba(0,0,0,0.04);
+    border:1px solid rgba(0,0,0,0.06);
+  }
+  .washi{
+    position:absolute;
+    background:rgba(240,182,42,0.55);
+    height:26px;
+    box-shadow:0 2px 4px rgba(0,0,0,0.08);
+  }
+  .pin{
+    position:absolute; width:10px; height:10px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #e8637d, #8e1f3a);
+    box-shadow:0 2px 3px rgba(0,0,0,0.4);
+  }
+
+  svg.doodle{ position:absolute; overflow:visible; }
+  .doodle path, .doodle line{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* graph paper texture */
+  .graph{
+    background-image:
+      linear-gradient(rgba(60,90,140,0.18) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(60,90,140,0.18) 1px, transparent 1px);
+    background-size:14px 14px;
+    background-color:#eef1ea;
+  }
+
+  h1,h2,h3,p{ margin:0; }
+
+  /* ================= INTRO ================= */
+  #intro{
+    min-height:100vh;
+    padding:8vh 6vw 14vh;
+    position:relative;
+    background:var(--paper);
+    overflow:hidden;
+  }
+  .intro-topline{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    font-family:var(--grot); font-size:0.75rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--pencil);
+  }
+  .hi-anushree{
+    margin-top:6vh;
+    font-family:var(--serif);
+    font-weight:500;
+    font-style:italic;
+    font-size:clamp(3rem, 10vw, 7.5rem);
+    color:var(--ink);
+    transform:rotate(-2deg) translateX(-1vw);
+    position:relative;
+    display:inline-block;
+  }
+  .desk-area{
+    margin-top:10vh;
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:4vw;
+    align-items:start;
+  }
+  .intro-copy p{
+    font-family:var(--grot);
+    font-size:clamp(1rem,1.5vw,1.2rem);
+    line-height:1.7;
+    color:var(--ink-soft);
+    max-width:34ch;
+    margin-bottom:1.1em;
+  }
+  .intro-copy strong{ color:var(--ink); font-weight:600; }
+
+  .desk-object{
+    position:relative;
+  }
+  .notebook-fragment{
+    padding:22px 24px 26px;
+    width:min(320px, 90%);
+    transform:rotate(3deg);
+    font-family:var(--hand);
+    font-size:1.15rem;
+    color:var(--ink-soft);
+    line-height:1.4;
+  }
+  .graphpaper-scrap{
+    width:150px; height:110px;
+    position:absolute;
+    transform:rotate(-8deg);
+  }
+  .pencil-svg{ position:absolute; }
+  .checkmark{ position:absolute; }
+
+  .intro-annotation{
+    margin-top:10vh;
+    display:flex; align-items:center; gap:14px;
+  }
+  .intro-annotation span{
+    font-family:var(--hand);
+    font-size:clamp(1.3rem,2.4vw,1.8rem);
+    color:var(--ink);
+    transform:rotate(-1.5deg);
+    display:inline-block;
+  }
+
+  .first-color-mark{
+    position:absolute;
+    right:8vw; bottom:4vh;
+    width:14px; height:14px; border-radius:50%;
+    background:var(--strawberry);
+    opacity:0;
+  }
+  .lead-arrow{
+    position:absolute;
+    right:6vw; bottom:-2vh;
+    opacity:0;
+  }
+
+  /* ================= WORK SECTION ================= */
+  #work{
+    position:relative;
+    padding-top:10vh;
+  }
+  .work-heading-wrap{
+    padding:0 6vw;
+    margin-bottom:6vh;
+  }
+  .section-label{
+    font-family:var(--hand);
+    font-size:1.2rem;
+    color:var(--strawberry);
+    transform:rotate(-2deg);
+    display:inline-block;
+    margin-bottom:0.4em;
+  }
+  .section-heading{
+    font-family:var(--heavy);
+    font-size:clamp(2.2rem,6vw,4.6rem);
+    line-height:0.95;
+    text-transform:lowercase;
+    letter-spacing:-0.01em;
+  }
+
+  .fps-hero{
+    position:relative;
+    min-height:88vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:6vh;
+  }
+  .fps-hero img{
+    height:78vh;
+    max-width:92vw;
+    width:auto;
+    object-fit:cover;
+    box-shadow:0 30px 60px rgba(0,0,0,0.25);
+  }
+  .fps-hero-label{
+    position:absolute;
+    left:6vw; top:6vh;
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(1.4rem,3vw,2.2rem);
+  }
+  .fruit-caption{
+    position:absolute;
+    bottom:6vh; right:7vw;
+    font-family:var(--hand);
+    font-size:1.4rem;
+    color:var(--strawberry);
+    transform:rotate(2deg);
+  }
+
+  .fps-row{
+    display:flex;
+    align-items:flex-start;
+    gap:5vw;
+    padding:8vh 6vw;
+    flex-wrap:wrap;
+  }
+  .fps-tall{
+    width:min(320px,80vw);
+  }
+  .fps-tall img{ box-shadow:0 20px 40px rgba(0,0,0,0.22); }
+  .fps-small-stack{ display:flex; flex-direction:column; gap:3vh; margin-top:8vh; }
+  .fps-small{ width:min(230px,70vw); position:relative; }
+  .fps-small img{ box-shadow:0 14px 30px rgba(0,0,0,0.2); }
+  .fps-small.rot{ transform:rotate(-6deg); }
+  .fps-small.behind{ transform:translateX(-40px) rotate(4deg); opacity:0.92; }
+  .pin-label{
+    position:absolute; top:-14px; left:-10px;
+    font-family:var(--hand); font-size:1rem; color:var(--ink-soft);
+    background:var(--yellow); padding:2px 8px; transform:rotate(-4deg);
+    box-shadow:0 3px 6px rgba(0,0,0,0.15);
+  }
+
+  .try-text-area{
+    margin:6vh 6vw 10vh;
+    max-width:520px;
+  }
+  .try-text-area .label{
+    font-family:var(--hand); font-size:1.2rem; color:var(--kiwi); margin-bottom:0.6em; display:block; transform:rotate(-1.5deg);
+  }
+  .try-text-area p{
+    font-family:var(--grot); font-size:1.05rem; line-height:1.7; color:var(--ink-soft);
+  }
+
+  /* ============= CARAMELLY ============= */
+  #caramelly{
+    position:relative;
+    padding:12vh 6vw 14vh;
+    background:linear-gradient(180deg, var(--paper) 0%, #f6e3e6 40%, #f6e3e6 100%);
+    overflow:hidden;
+  }
+  .campaign-wall{
+    position:relative;
+    min-height:120vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .camp-card{
+    position:absolute;
+    border-radius:2px;
+    box-shadow:0 25px 50px rgba(0,0,0,0.25);
+    overflow:hidden;
+    background:#fff;
+  }
+  .camp-card img{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .camp-dominant{
+    width:min(380px,82vw); height:520px;
+    left:6%; top:2%;
+    z-index:3;
+  }
+  .camp-overlap{
+    width:min(300px,72vw); height:400px;
+    left:38%; top:20%;
+    z-index:2;
+  }
+  .camp-info{
+    width:min(260px,68vw); height:340px;
+    right:6%; top:12%;
+    z-index:2;
+  }
+  .caramelly-heading{
+    text-align:center; margin-bottom:4vh;
+  }
+  .caramelly-heading .section-heading{ color:var(--pomegranate); }
+  .coffee-note{
+    text-align:center; margin-top:2vh;
+    font-family:var(--hand); font-size:1.3rem; color:var(--pomegranate);
+  }
+  .idea-block{
+    max-width:480px; margin:8vh auto 0;
+  }
+
+  /* ============= CHAOS / TYPE ============= */
+  #chaos{
+    position:relative;
+    background:var(--purple);
+    color:#f2ecdd;
+    padding:16vh 6vw 18vh;
+    overflow:hidden;
+    min-height:110vh;
+  }
+  .chaos-word{
+    position:absolute;
+    left:50%; top:50%;
+    transform:translate(-50%,-50%);
+    font-family:var(--heavy);
+    font-size:clamp(8rem, 32vw, 26rem);
+    color:#4a2f6b;
+    line-height:0.8;
+    white-space:nowrap;
+    z-index:1;
+    user-select:none;
+  }
+  .alphabet-study{
+    position:relative;
+    z-index:2;
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:clamp(1.2rem,2.4vw,1.8rem);
+    color:#f2ecdd;
+    max-width:560px;
+    line-height:1.6;
+  }
+  .chaos-heading{
+    position:relative; z-index:2;
+    font-family:var(--heavy);
+    font-size:clamp(1.8rem,4vw,3rem);
+    text-transform:lowercase;
+    margin-bottom:0.4em;
+  }
+  .chaos-sub{
+    position:relative; z-index:2;
+    font-family:var(--hand);
+    font-size:1.3rem;
+    color:var(--yellow);
+    margin-bottom:6vh;
+  }
+  .font-scatter{
+    position:absolute;
+    font-family:var(--hand);
+    color:rgba(242,236,221,0.6);
+    z-index:2;
+  }
+
+  /* ============= TOOLS ============= */
+  #tools{
+    position:relative;
+    background:linear-gradient(180deg, var(--purple) 0%, var(--paper) 18%);
+    padding:14vh 6vw 12vh;
+  }
+  .tools-heading{ margin-bottom:8vh; }
+  .tools-heading .section-heading{ color:var(--ink); }
+  .tools-grid{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:5vh 3vw;
+  }
+  .tool-card{
+    position:relative;
+    min-height:180px;
+  }
+  .tool-window{
+    background:#fff; border:1px solid rgba(0,0,0,0.15);
+    border-radius:6px; padding:0; box-shadow:0 10px 26px rgba(0,0,0,0.14);
+    width:min(240px,90%);
+  }
+  .tool-window .titlebar{
+    background:#e9e4d6; padding:6px 10px; font-size:0.7rem; font-family:var(--grot);
+    display:flex; gap:5px; align-items:center; border-bottom:1px solid rgba(0,0,0,0.08);
+  }
+  .tool-window .dot{ width:8px;height:8px;border-radius:50%; }
+  .tool-window .body{ padding:14px; font-family:var(--grot); font-size:0.85rem; color:var(--ink-soft); }
+  .tool-name{ font-family:var(--heavy); font-size:1.1rem; margin-bottom:6px; }
+  .tool-note{
+    font-family:var(--hand); font-size:1.1rem; color:var(--strawberry);
+    margin-top:10px; transform:rotate(-2deg); display:inline-block;
+  }
+  .tool-frag{
+    font-family:var(--grot); font-size:0.7rem; color:var(--pencil);
+    position:absolute;
+    opacity:0.7;
+  }
+  .undo-line{
+    text-align:center; margin-top:10vh;
+    font-family:var(--hand); font-size:1.3rem; color:var(--ink-soft);
+  }
+
+  /* ============= INSPIRATION PINBOARD ============= */
+  #inspiration{
+    position:relative;
+    padding:14vh 6vw 16vh;
+    background:var(--paper2);
+    overflow:hidden;
+  }
+  .insp-heading{ margin-bottom:8vh; text-align:center; }
+  .pinboard{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    grid-auto-rows:14px;
+    gap:0 22px;
+  }
+  .pin-item{
+    position:relative;
+    box-shadow:0 14px 26px rgba(0,0,0,0.18);
+    background:#fff;
+    padding:8px 8px 30px;
+  }
+  .pin-item img{ width:100%; display:block; }
+  .pin-item .cap{
+    font-family:var(--hand); font-size:0.95rem; color:var(--ink-soft); margin-top:6px; text-align:center;
+  }
+  .pin-item.taped::before{
+    content:''; position:absolute; top:-14px; left:calc(50% - 40px);
+    width:80px; height:22px; background:rgba(240,182,42,0.6);
+    box-shadow:0 2px 4px rgba(0,0,0,0.15);
+  }
+  .pin-annot{
+    position:absolute;
+    font-family:var(--hand); font-size:1.05rem; color:var(--strawberry);
+    z-index:5; transform:rotate(-3deg);
+  }
+
+  /* ============= PITCH ============= */
+  #pitch{
+    padding:16vh 8vw;
+    text-align:center;
+    background:var(--paper);
+  }
+  .pitch-heading{
+    font-family:var(--serif); font-style:italic; font-weight:500;
+    font-size:clamp(2.2rem,5.5vw,4.2rem);
+    max-width:16ch; margin:0 auto 6vh;
+    line-height:1.1;
+  }
+  .pitch-body{
+    max-width:600px; margin:0 auto;
+    font-family:var(--grot); font-size:1.1rem; line-height:1.8; color:var(--ink-soft);
+    text-align:left;
+  }
+
+  /* ============= CONTACT ============= */
+  #contact{
+    position:relative;
+    min-height:90vh;
+    padding:14vh 6vw 10vh;
+    background:var(--paper);
+    overflow:hidden;
+  }
+  .contact-heading{
+    font-family:var(--heavy);
+    font-size:clamp(2.4rem,7vw,5.5rem);
+    text-transform:lowercase;
+    margin-bottom:10vh;
+  }
+  .contact-scraps{
+    position:relative;
+    display:flex; flex-wrap:wrap;
+    gap:6vh 4vw;
+    justify-content:center;
+    max-width:900px; margin:0 auto;
+  }
+  .contact-scrap{
+    padding:20px 26px;
+    font-family:var(--hand);
+    font-size:1.4rem;
+    min-width:200px;
+  }
+  .contact-scrap .k{
+    display:block; font-family:var(--grot); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em;
+    color:var(--pencil); margin-bottom:6px;
+  }
+  .contact-scrap:nth-child(1){ transform:rotate(-3deg); }
+  .contact-scrap:nth-child(2){ transform:rotate(2deg); }
+  .contact-scrap a{ color:var(--ink); text-decoration:none; border-bottom:1px solid var(--strawberry); }
+  .contact-scrap a:hover{ color:var(--strawberry); }
+
+  .thanks-line{
+    text-align:center; margin-top:12vh;
+    font-family:var(--hand);
+    font-size:clamp(1.4rem,3vw,2rem);
+    color:var(--ink-soft);
+  }
+
+  footer{
+    text-align:center; padding:4vh 0 6vh;
+    font-family:var(--grot); font-size:0.7rem; color:var(--pencil); letter-spacing:0.08em; text-transform:uppercase;
+  }
+
+  [data-speed]{ will-change:transform; }
+  [data-reveal]{ opacity:0; }
+
+  @media (max-width:900px){
+    .desk-area{ grid-template-columns:1fr; }
+    .tools-grid{ grid-template-columns:1fr 1fr; }
+    .pinboard{ grid-template-columns:repeat(2,1fr); }
+    .fps-row{ flex-direction:column; align-items:center; }
+    .campaign-wall{ min-height:auto; display:flex; flex-direction:column; align-items:center; gap:6vh; padding:4vh 0; }
+    .camp-card{ position:relative; left:auto !important; right:auto !important; top:auto !important; width:min(320px,80vw) !important; height:auto !important; min-height:220px; }
+    .fps-hero img{ height:auto; width:88vw; }
+    .chaos-word{ font-size:clamp(5rem,28vw,10rem); }
+  }
+  @media (max-width:560px){
+    .tools-grid{ grid-template-columns:1fr; }
+    .pinboard{ grid-template-columns:repeat(2,1fr); }
+    .contact-scraps{ flex-direction:column; align-items:center; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="tint-layer" id="tintLayer"></div>
+
+<!-- ============ SECTION 1: INTRO ============ -->
+<section id="intro">
+  <div class="intro-topline">
+    <span>working folder / anushree</span>
+    <span id="scrollHint">scroll ↓</span>
+  </div>
+
+  <h1 class="hi-anushree" id="hiText">hi, i'm anushree.</h1>
+
+  <div class="desk-area">
+    <div class="intro-copy" data-reveal>
+      <p>I started with drawing.</p>
+      <p>Then I started noticing everything else — <strong>the type on packaging, the colour of posters, the photographs I saved without knowing why.</strong> The strange little decisions that make something impossible to ignore.</p>
+      <p>Somewhere along the way, I started making things too.</p>
+      <p>I'm still learning. Still experimenting. <strong>Still changing my favourite font every week.</strong></p>
+      <p>But I think that's the fun part.</p>
+    </div>
+
+    <div class="desk-object" id="deskObject">
+      <div class="graphpaper-scrap graph" style="top:-40px; left:20px;"></div>
+      <svg class="pencil-svg" width="180" height="30" style="top:120px; left:60px; transform:rotate(-18deg);">
+        <rect x="0" y="10" width="140" height="10" fill="#e8b33a" stroke="#1c1a17" stroke-width="1"/>
+        <polygon points="140,8 165,15 140,22" fill="#e2c09a" stroke="#1c1a17" stroke-width="1"/>
+        <rect x="0" y="10" width="14" height="10" fill="#e05a5a" stroke="#1c1a17" stroke-width="1"/>
+      </svg>
+      <div class="notebook-fragment scrap" style="top:60px; left:0;">
+        it's giving fruit + type experiment<br>
+        <span style="text-decoration:line-through; opacity:0.5;">maybe do it clean</span><br>
+        no — messier. louder.
+      </div>
+      <svg class="checkmark doodle" width="40" height="40" style="top:220px; left:250px;" viewBox="0 0 40 40">
+        <path d="M6 20 L16 30 L34 8" stroke="#6f8f2f" stroke-width="3"/>
+      </svg>
+      <svg class="doodle" width="60" height="60" style="top:270px; left:40px;" viewBox="0 0 60 60">
+        <path d="M10 50 L15 15 L20 50 M8 30 L22 30" stroke="#1c1a17" stroke-width="1.6"/>
+        <circle cx="45" cy="20" r="12" stroke="#c81e3a" stroke-width="1.6"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="intro-annotation">
+    <svg width="34" height="20" viewBox="0 0 34 20"><path d="M2 10 Q10 2 18 10 Q26 18 32 6" stroke="#c81e3a" stroke-width="2" fill="none"/></svg>
+    <span>currently making things anyway.</span>
+  </div>
+
+  <div class="first-color-mark" id="firstColorMark"></div>
+  <svg class="lead-arrow doodle" id="leadArrow" width="70" height="140" viewBox="0 0 70 140">
+    <path d="M20 0 C 10 40, 50 60, 30 100" stroke="#c81e3a" stroke-width="3"/>
+    <path d="M18 92 L30 100 L36 86" stroke="#c81e3a" stroke-width="3"/>
+  </svg>
+</section>
+
+<!-- ============ SECTION 2: THINGS I'VE BEEN MAKING ============ -->
+<section id="work">
+  <div class="work-heading-wrap" data-reveal>
+    <span class="section-label">project one</span>
+    <h2 class="section-heading">things i've been making</h2>
+  </div>
+
+  <div class="fps-hero">
+    <span class="fps-hero-label big-serif" data-speed="0.3">farm produce studio</span>
+    <img src="assets/fps_strawberry_stack.jpg" alt="Strawberry poster, Farm Produce Studio" data-speed="-0.15" id="strawberryHero">
+    <span class="fruit-caption" data-speed="0.2">juicy. loud. maybe too much red.</span>
+  </div>
+
+  <div class="fps-row">
+    <div class="fps-tall" data-speed="-0.25">
+      <img src="assets/fps_sour_kiwi.jpg" alt="SOUR kiwi poster">
+    </div>
+    <div class="fps-small-stack">
+      <div class="fps-small rot" data-speed="0.15">
+        <span class="pin-label">peach, pinned beside</span>
+        <img src="assets/fps_peachy.jpg" alt="Peachy poster">
+      </div>
+      <div class="fps-small behind" data-speed="-0.1">
+        <img src="assets/fps_apple.jpg" alt="Green apple poster">
+      </div>
+    </div>
+    <div class="fps-tall" style="align-self:center;" data-speed="0.2">
+      <img src="assets/fps_banana.jpg" alt="Banana poster" style="transform:rotate(3deg);">
+    </div>
+  </div>
+
+  <div class="try-text-area" data-reveal>
+    <span class="label">fruit, type &amp; me figuring things out</span>
+    <p id="fpsIdeaText">what I was trying: I wanted to see how far I could push a single fruit photograph before it stopped being a photograph and started being a poster. Cropping in too close, letting the type sit on top of the texture instead of beside it, picking colours straight off the fruit itself instead of "designing" a palette. Some of these work. Some of them are just loud. I kept the loud ones anyway.</p>
+  </div>
+</section>
+
+<!-- ============ CARAMELLY ============ -->
+<section id="caramelly">
+  <div class="caramelly-heading" data-reveal>
+    <span class="section-label" style="color:var(--pomegranate);">project two</span>
+    <h2 class="section-heading">trying to make coffee taste visual</h2>
+  </div>
+
+  <div class="campaign-wall">
+    <div class="camp-card camp-dominant" data-speed="-0.2">
+      <img src="assets/caramelly_strawberry.jpg" alt="Strawberry Fermented, Caramelly">
+    </div>
+    <div class="camp-card camp-overlap" data-speed="0.15">
+      <img src="assets/caramelly_flavour_notes.jpg" alt="Discover our new notes, Caramelly">
+    </div>
+    <div class="camp-card camp-info" data-speed="0.1">
+      <img src="assets/caramelly_roast_guide.jpg" alt="Know your roast, Caramelly">
+    </div>
+  </div>
+
+  <div class="coffee-note" data-reveal>"apparently coffee can look pink."</div>
+
+  <div class="idea-block" data-reveal>
+    <span class="label" style="color:var(--pomegranate); font-family:var(--hand); font-size:1.2rem; display:block; margin-bottom:0.6em; transform:rotate(-1.5deg);">the idea</span>
+    <p style="font-family:var(--grot); font-size:1.05rem; line-height:1.7; color:var(--ink-soft);">Caramelly roasts coffee with fruit-forward tasting notes, so I wanted the branding to taste like the flavour notes instead of just listing them. Watermelon, sangria, rose became an actual colour story. Strawberry jam and red grape became a whole tin. It's a small thing, translating a tasting note into a hue, but it's the part I liked most.</p>
+  </div>
+</section>
+
+<!-- ============ CHAOS / TYPE ============ -->
+<section id="chaos">
+  <div class="chaos-word" id="chaosWord">CHAOS</div>
+  <span class="section-label" style="color:var(--yellow);">project three</span>
+  <h2 class="chaos-heading">i change my favourite font a lot.</h2>
+  <p class="chaos-sub">this week, apparently, we're feeling dramatic.</p>
+  <p class="alphabet-study">A B C D E F G — an alphabet study, mostly an excuse to draw the same letterforms forty different ways until one of them finally looked like it meant something.</p>
+
+  <span class="font-scatter" style="top:12%; left:8%; font-size:1.3rem; transform:rotate(-6deg);">grotesque? too safe.</span>
+  <span class="font-scatter" style="top:70%; left:12%; font-size:1.6rem; transform:rotate(4deg);">serif = feelings</span>
+  <span class="font-scatter" style="top:20%; right:8%; font-size:1.2rem; transform:rotate(5deg);">condensed. always condensed.</span>
+  <span class="font-scatter" style="bottom:10%; right:10%; font-size:1.4rem; transform:rotate(-3deg);">okay ONE more typeface</span>
+</section>
+
+<!-- ============ TOOLS ============ -->
+<section id="tools">
+  <div class="tools-heading" data-reveal>
+    <span class="section-label">how it gets made</span>
+    <h2 class="section-heading">things i've been clicking around in</h2>
+  </div>
+
+  <div class="tools-grid">
+    <div class="tool-card">
+      <div class="tool-window">
+        <div class="titlebar"><span class="dot" style="background:#e8637d;"></span><span class="dot" style="background:#f0b62a;"></span><span class="dot" style="background:#6f8f2f;"></span> Frame 22.png</div>
+        <div class="body"><div class="tool-name">Figma</div>frames, components, way too many auto-layout undo's.</div>
+      </div>
+      <span class="tool-frag" style="top:-10px; right:-10px;">CMD + Z</span>
+    </div>
+
+    <div class="tool-card">
+      <div class="notebook-fragment scrap" style="transform:rotate(-3deg); width:220px;">
+        <div class="tool-name" style="font-family:var(--heavy);">Photopea</div>
+        for when i need to bully type into shape
+      </div>
+      <span class="tool-frag" style="bottom:-14px; left:10px;">final_final_2.png</span>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-window">
+        <div class="titlebar"><span class="dot" style="background:#333;"></span> Untitled-7</div>
+        <div class="body"><div class="tool-name">DaVinci Resolve</div>a tiny timeline I barely understand yet.</div>
+      </div>
+      <div style="height:4px; background:linear-gradient(90deg,var(--strawberry),var(--kiwi)); margin-top:8px; width:80%;"></div>
+      <span class="tool-note">currently fighting fusion.</span>
+    </div>
+
+    <div class="tool-card">
+      <svg width="180" height="120" viewBox="0 0 180 120">
+        <path d="M10 100 Q60 20 100 70 T170 30" stroke="#1c1a17" stroke-width="1.4" fill="none"/>
+        <circle cx="10" cy="100" r="2.5" fill="#c81e3a"/>
+        <circle cx="100" cy="70" r="2.5" fill="#c81e3a"/>
+        <circle cx="170" cy="30" r="2.5" fill="#c81e3a"/>
+      </svg>
+      <div class="tool-name">Sketchbook</div>
+      <div style="font-family:var(--grot); font-size:0.85rem; color:var(--ink-soft);">pencil first, always.</div>
+    </div>
+
+    <div class="tool-card">
+      <svg width="180" height="110" viewBox="0 0 180 110">
+        <path d="M15 90 C 40 10, 120 10, 165 60" stroke="#4a2f6b" stroke-width="1.6" fill="none"/>
+        <circle cx="15" cy="90" r="3" fill="none" stroke="#4a2f6b"/>
+        <circle cx="165" cy="60" r="3" fill="none" stroke="#4a2f6b"/>
+        <rect x="60" y="6" width="6" height="6" fill="#4a2f6b"/>
+      </svg>
+      <div class="tool-name">Linearity Curve</div>
+      <div style="font-family:var(--grot); font-size:0.85rem; color:var(--ink-soft);">bezier handles, vector lettering.</div>
+      <span class="tool-frag" style="top:-8px; left:0;">PolylineStroke1</span>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-window">
+        <div class="titlebar">contact_sheet_04</div>
+        <div class="body"><div class="tool-name">Lightroom</div>colour grading, mostly for my own photos.</div>
+      </div>
+      <span class="tool-frag" style="bottom:-12px; right:0;">Layer 04</span>
+    </div>
+  </div>
+
+  <p class="undo-line" data-reveal>mostly self-taught. heavily undo-button dependent.</p>
+</section>
+
+<!-- ============ INSPIRATION PINBOARD ============ -->
+<section id="inspiration">
+  <div class="insp-heading" data-reveal>
+    <span class="section-label">and the rest of it</span>
+    <h2 class="section-heading">things my brain keeps collecting</h2>
+  </div>
+
+  <div class="pinboard" id="pinboard"></div>
+</section>
+
+<!-- ============ PITCH ============ -->
+<section id="pitch">
+  <h2 class="pitch-heading" data-reveal>i'd really like to make things with you.</h2>
+  <div class="pitch-body" data-reveal>
+    <p id="pitchText">I'm not going to pretend I've got this all figured out — I don't. What I have is a genuine, slightly obsessive curiosity about why things look the way they do, and I'm the kind of person who'll redo a layout four times because the third version taught me something the first two didn't. I want to keep learning that way, ideally next to people who'll push my thinking further than I can on my own. If that sounds like your team, I'd love to talk.</p>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact">
+  <h2 class="contact-heading" data-reveal>okay, now talk to me.</h2>
+
+  <div class="contact-scraps">
+    <div class="contact-scrap scrap" data-reveal>
+      <span class="k">email</span><a href="mailto:anushree.patel@icloud.com">anushree.patel@icloud.com</a>
+    </div>
+    <div class="contact-scrap scrap" data-reveal>
+      <span class="k">portfolio (pdf) — more of my work</span><a href="anushree-patel-2026.pdf" target="_blank">anushree-patel-2026.pdf ↓</a>
+    </div>
+  </div>
+
+  <p class="thanks-line" data-reveal>thanks for scrolling through my brain.</p>
+  <footer>anushree patel — design, mostly figuring it out — 2026</footer>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="pinboard.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
